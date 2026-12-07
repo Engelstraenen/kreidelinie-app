@@ -1,5 +1,5 @@
-const C = 'tk-app-v2';
-const SHELL = ['./', 'index.html', 'app.css?v=2', 'app.js?v=2', 'fonts/dmsans-latin.woff2', 'fonts/unbounded-latin.woff2', 'icon.svg', 'manifest.webmanifest', 'img/plaetze-900.webp'];
+const C = 'tk-app-v3';
+const SHELL = ['./', 'index.html', 'app.css?v=3', 'app.js?v=3', 'fonts/dmsans-latin.woff2', 'fonts/unbounded-latin.woff2', 'icon.svg', 'manifest.webmanifest', 'img/plaetze-900.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches['delete'](x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
