@@ -315,11 +315,13 @@ select{min-height:46px;border-radius:12px;border:1px solid var(--hair);padding:0
 /* Handy quer */
 @media (max-height:500px) and (orientation:landscape){
   :root{--top:52px;--tab:56px}
-  .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
-  .map{aspect-ratio:4/3}
-  .map-wrap .hello{flex-direction:row;align-items:center}
+  .home{display:block}
+  .map-wrap{display:grid;grid-template-columns:min(300px,42vw) minmax(0,1fr);grid-template-areas:"hello hello" "map slider";gap:14px;align-items:start}
+  .map-wrap .hello{grid-area:hello;min-width:0}
+  .map{grid-area:map;aspect-ratio:3/4}
+  .slider{grid-area:slider}
   .tabs a span{font-size:14px}
-  .hello{min-width:0}.days{flex:1;min-width:0;margin:0;padding:0}
+  .days{min-width:0}
   .pf__stack{width:min(100%,320px)}
 }
 @media (min-width:600px){
