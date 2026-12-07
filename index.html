@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TC Kreidelinie · Club-App</title>
+<meta name="description" content="Club-App des TC Kreidelinie (Demo): Plätze auf der Luftbild-Karte buchen, auch als Gast, Spielpartner finden, Medenspiel live, Mitgliedsausweis, Tisch und Essen im Clubhaus.">
+<meta name="theme-color" content="#f1ece2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kreidelinie">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" as="font" type="font/woff2" href="fonts/dmsans-latin.woff2" crossorigin>
+<link rel="preload" as="image" href="img/plaetze-1280.webp" imagesrcset="img/plaetze-900.webp 900w, img/plaetze-1280.webp 1280w" imagesizes="(min-width:960px) 52vw, 100vw" fetchpriority="high">
+<link rel="stylesheet" href="app.css?v=2">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+
+<header class="top">
+  <a class="brand" href="#home" data-go="home" aria-label="TC Kreidelinie, Übersicht">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#2e5a44"/><path d="M5 14c9 2 15 8 16 22M35 26c-9-2-15-8-16-22" fill="none" stroke="#f8f5ee" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <span>TC Kreidelinie</span>
+  </a>
+  <span class="demo-tag">Demo</span>
+  <button class="burger" type="button" data-go="mehr" aria-label="Menü öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+
+<nav class="tabs" aria-label="Hauptnavigation">
+  <a href="#home" data-go="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a>
+  <a href="#buchen" data-go="buchen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 14h2M13 14h2"/></svg><span>Buchen</span><i class="dot" id="bDot" hidden></i></a>
+  <a href="#spielen" data-go="spielen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 19c0-3 2.5-5 5-5s5 2 5 5M11 19c0-3 2.5-5 5-5s5 2 5 5"/></svg><span>Spielen</span></a>
+  <a href="#club" data-go="club"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 01-10 0zM7 6H4c0 3 1.5 4.5 3.5 4.5M17 6h3c0 3-1.5 4.5-3.5 4.5M12 13v4M8 20h8M9 17h6"/></svg><span>Club</span></a>
+  <a href="#mehr" data-go="mehr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mehr</span></a>
+</nav>
+
+<main id="main">
+
+<!-- ========== 1 HOME: Platzkarte ========== -->
+<section class="view" id="home" aria-labelledby="hH">
+  <div class="home">
+    <div class="map-wrap">
+      <div class="hello">
+        <h1 id="hH"><span id="greet">Hallo Max</span><small id="todayTxt"></small></h1>
+        <div class="days" id="days" role="group" aria-label="Tag wählen"></div>
+      </div>
+      <div class="map" id="map">
+        <picture>
+          <source media="(min-width:960px)" srcset="img/plaetze-1280.webp">
+          <img src="img/plaetze-900.webp" alt="Luftbild der Anlage mit sechs Plätzen" width="900" height="1200" fetchpriority="high">
+        </picture>
+        <div class="courts" id="courts"></div>
+        <div class="map-legend" aria-hidden="true"><span><i class="f"></i>frei</span><span><i class="b"></i>belegt</span><span><i class="m"></i>deins</span></div>
+      </div>
+      <div class="slider">
+        <div class="slider__head"><span>Uhrzeit</span><b id="hourTxt">18:00</b><span id="freeTxt" class="muted"></span></div>
+        <input type="range" id="hour" min="7" max="21" step="1" value="18" aria-label="Uhrzeit wählen">
+        <div class="ticks" aria-hidden="true" id="ticks"></div>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="next" id="nextBox"></div>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sTitle" hidden>
+        <div class="sheet__grab" aria-hidden="true"></div>
+        <div class="sheet__img"><img src="img/pflege-1280.webp" alt="" width="1280" height="720"></div>
+        <div class="sheet__in">
+          <div class="sheet__head">
+            <div><h2 id="sTitle">Platz 3</h2><p class="muted" id="sMeta">Allwetterbelag | Flutlicht</p></div>
+            <button class="x" type="button" id="sClose" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+          <div class="seg" role="group" aria-label="Ich buche als">
+            <button type="button" data-who="mitglied" aria-pressed="true">Mitglied</button>
+            <button type="button" data-who="gast" aria-pressed="false">Gast · 20 €/h</button>
+          </div>
+          <h3>Uhrzeit wählen</h3>
+          <div class="slots" id="slots"></div>
+          <h3>Mitspieler</h3>
+          <ul class="mates" id="mates"></ul>
+          <button type="button" class="add" id="addMate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Mitspieler hinzufügen</button>
+          <div class="pick" id="pick" hidden></div>
+          <details class="rent">
+            <summary>Verleih dazu <span class="muted" id="rentSum">– nichts</span></summary>
+            <div id="rentRows"></div>
+          </details>
+          <div class="sheet__foot">
+            <span id="sSum">0,00 €</span>
+            <button type="button" class="btn" id="sBook">Platz buchen</button>
+          </div>
+        </div>
+        <div class="done" id="done" hidden>
+          <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M19 33l9 9 17-19"/></svg>
+          <h2 id="doneTitle">Platz 3 ist deins.</h2>
+          <p id="doneTxt"></p>
+          <p class="code">Tor-Code <b id="doneCode">4 8 1 2</b></p>
+          <div class="done__btns"><button type="button" class="btn" id="doneTable">Tisch danach reservieren</button><button type="button" class="btn btn--ghost" id="doneOk">Fertig</button></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ========== 2 BUCHEN ========== -->
+<section class="view" id="buchen" aria-labelledby="bH" hidden>
+  <div class="wrap">
+    <h1 id="bH">Deine Buchungen</h1>
+    <p class="lead">Alles an einem Ort: Plätze, Tische und Vorbestellungen – auch was du auf der Webseite gebucht hast.</p>
+    <div class="list" id="bookList"></div>
+    <div class="grid2">
+      <button type="button" class="tile" data-go="home"><b>Platz buchen</b><span>Auf der Karte freien Platz antippen</span></button>
+      <button type="button" class="tile" data-go="club" data-focus="tisch"><b>Tisch reservieren</b><span>Terrasse oder Clubraum, mit Vorbestellung</span></button>
+    </div>
+    <div class="card guest">
+      <h2>Kein Mitglied? Buch als Gast.</h2>
+      <p>Gäste spielen jeden Tag bis 22 Uhr. 20 € pro Stunde und Platz, Schläger und Bälle leihst du direkt dazu. Bezahlt wird am Tresen oder per Karte am Tor.</p>
+      <button type="button" class="btn" data-go="home" data-guest="1">Als Gast buchen</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3 SPIELEN ========== -->
+<section class="view" id="spielen" aria-labelledby="pH" hidden>
+  <div class="wrap">
+    <h1 id="pH" class="sr">Spielen</h1>
+    <div class="seg seg--big" role="tablist" aria-label="Spielen">
+      <button type="button" role="tab" data-sub="partner" aria-selected="true">Partner</button>
+      <button type="button" role="tab" data-sub="spieltag" aria-selected="false">Medenspiel</button>
+      <button type="button" role="tab" data-sub="plan" aria-selected="false">Spielplan</button>
+    </div>
+
+    <div class="sub" id="partner">
+      <div class="pf">
+        <div class="pf__stack" id="pfStack" aria-live="polite"></div>
+        <div class="pf__btns">
+          <button type="button" class="round round--no" id="pfNo" aria-label="Weiter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <button type="button" class="round round--yes" id="pfYes" aria-label="Anfragen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+        </div>
+      </div>
+      <div class="pf__side">
+        <h2>Neue Spielpartner.<br>Neue Geschichten.</h2>
+        <p class="muted">Wisch nach rechts, wenn du spielen willst. Passt es bei beiden, schlägt dir die App gleich einen freien Platz vor.</p>
+        <div class="list" id="matchList"></div>
+      </div>
+    </div>
+
+    <div class="sub" id="spieltag" hidden>
+      <div class="md">
+        <div class="md__head">
+          <h2>Medenspiel – Heute</h2>
+          <p>TC Kreidelinie vs. TC Buchenhain <span class="live">live</span></p>
+          <div class="md__total"><b id="mdHome">0</b><span>:</span><b id="mdAway">0</b><small>Matchpunkte</small></div>
+        </div>
+        <ul class="md__rows" id="mdRows"></ul>
+        <div class="md__foot"><svg viewBox="0 0 48 32" aria-hidden="true"><circle cx="24" cy="9" r="6"/><circle cx="10" cy="12" r="5"/><circle cx="38" cy="12" r="5"/><path d="M13 31c0-6 5-11 11-11s11 5 11 11zM1 30c0-5 4-9 9-9 2 0 3 .4 4.5 1.2M47 30c0-5-4-9-9-9-2 0-3 .4-4.5 1.2"/></svg><b>6 Plätze. Ein Team.</b><span class="muted">Komm vorbei – Zuschauen ist ausdrücklich erwünscht.</span></div>
+      </div>
+    </div>
+
+    <div class="sub" id="plan" hidden>
+      <div class="list" id="seasonList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 4 CLUB ========== -->
+<section class="view" id="club" aria-labelledby="cH" hidden>
+  <div class="wrap">
+    <h1 id="cH">Clubhaus</h1>
+    <p class="lead">Nach dem Match an den Tisch: reservieren, vorbestellen, wir sagen Bescheid, wenn alles steht.</p>
+    <div class="club">
+      <div class="card" id="tisch">
+        <h2>Tisch reservieren</h2>
+        <div class="tplan">
+          <img src="img/cl-plan-1280.webp" alt="Luftbild der Terrasse" width="1280" height="720" loading="lazy">
+          <svg viewBox="0 0 1600 900" id="tSvg" aria-label="Tische auf der Terrasse"></svg>
+        </div>
+        <div class="row3">
+          <label>Uhrzeit<select id="tTime"></select></label>
+          <label>Personen<select id="tPers"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></label>
+          <span class="tsel" id="tSel">Tisch antippen</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Vorbestellen</h2>
+        <p class="muted">Steht auf dem Tisch, wenn du vom Platz kommst.</p>
+        <ul class="dishes" id="dishes"></ul>
+        <div class="drinks" id="drinks" role="group" aria-label="Getränke für alle"></div>
+        <div class="sendbar"><span id="oSum">Noch nichts gewählt</span><button type="button" class="btn" id="tSend">Tisch + Bestellung senden</button></div>
+      </div>
+    </div>
+
+    <h2 class="h-sec">Verleih</h2>
+    <div class="rentals" id="rentals"></div>
+  </div>
+</section>
+
+<!-- ========== 5 MEHR: Mitgliedsausweis ========== -->
+<section class="view" id="mehr" aria-labelledby="mH" hidden>
+  <div class="wrap">
+    <h1 id="mH" class="sr">Mehr</h1>
+    <div class="more">
+      <div class="pass" id="pass">
+        <p class="pass__t">Mitgliedsausweis</p>
+        <div class="qr" id="qr" role="img" aria-label="QR-Code des Mitgliedsausweises (Demo)"></div>
+        <p class="pass__n">Max Mustermann</p>
+        <p class="muted">Mitglieds-Nr. 1024 · Saison 2027</p>
+        <span class="chip">Aktiv</span>
+        <button type="button" class="btn" id="gateBtn">Ans Tor halten</button>
+      </div>
+      <div class="menu">
+        <div class="card">
+          <h2>Benachrichtigungen</h2>
+          <label class="sw"><input type="checkbox" checked><span>Tisch ist bereit</span></label>
+          <label class="sw"><input type="checkbox" checked><span>Partner-Anfragen</span></label>
+          <label class="sw"><input type="checkbox"><span>Medenspiel-Ergebnisse live</span></label>
+          <label class="sw"><input type="checkbox" checked><span>Platz wird frei (Warteliste)</span></label>
+        </div>
+        <div class="card links">
+          <a href="https://engelstraenen.github.io/webseite-tennisclub/" rel="noopener">Zur Webseite</a>
+          <a href="https://engelstraenen.github.io/webseite-tennisclub/mitglied.html" rel="noopener">Mitglied werden</a>
+          <a href="https://engelstraenen.github.io/webseite-tennisclub/training.html" rel="noopener">Training &amp; Probetraining</a>
+          <button type="button" id="demoReset">Demo zurücksetzen</button>
+        </div>
+        <p class="small muted">Demo eines fiktiven Vereins. Buchungen, Ausweis und Zahlungen sind nicht echt; gespeichert wird nur in diesem Browser.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- Tor / Lesegerät -->
+<div class="gate" id="gate" hidden>
+  <div class="gate__in">
+    <div class="reader"><i id="led"></i><span id="gateTxt">Handy ans Lesegerät halten …</span></div>
+    <div class="gate__ok" id="gateOk"><b>Willkommen<br>im Club!</b><span id="gateSub">Tor ist offen.</span></div>
+    <button type="button" class="btn btn--ghost" id="gateClose">Schließen</button>
+  </div>
+</div>
+
+<!-- Clubhaus-Nachricht -->
+<div class="note" id="note" role="alertdialog" aria-labelledby="nTitle" hidden>
+  <div class="note__card">
+    <img src="img/bowl-800.webp" alt="Match-Bowl auf dem Tisch" width="800" height="533">
+    <div class="note__in">
+      <h2 id="nTitle">Tisch 4</h2>
+      <p class="note__big" id="nBig">ist um 19:00 Uhr für euch bereit!</p>
+      <p class="muted" id="nTxt">Wir wünschen euch einen genussvollen Abend im Club-Restaurant.</p>
+      <button type="button" class="btn" id="nOk">Alles klar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js?v=2" defer></script>
+</body>
+</html>
